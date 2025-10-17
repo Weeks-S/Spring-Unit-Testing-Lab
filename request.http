@@ -1,0 +1,11 @@
+### POST Create User
+POST localhost:8080/api/v1/users
+Content-Type: application/json
+
+{
+  "username": "Bowo",
+  "email": "Subwonolcom"
+}
+
+### GET ALL USER
+GET localhost:8080/api/v1/users
