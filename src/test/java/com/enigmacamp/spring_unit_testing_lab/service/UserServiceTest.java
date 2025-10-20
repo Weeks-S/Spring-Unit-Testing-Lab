@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -29,6 +30,7 @@ public class UserServiceTest {
     private UserService userService;
 
     User user = User.builder()
+            .id(1L)
                     .username("Mega")
                     .email("wati@mail.com")
                     .build();
@@ -45,8 +47,6 @@ public class UserServiceTest {
             when(userRepository.save(any(User.class))).thenReturn(user);
 
             User actual = userService.createUser(user);
-
-            assertNull(actual.getId());
             assertEquals(user.getUsername(), actual.getUsername());
             assertEquals(user.getEmail(), actual.getEmail());
 
@@ -116,12 +116,41 @@ public class UserServiceTest {
             assertEquals(2, actual.size());
             assertEquals(1L, actual.getFirst().getId());
             assertEquals("Jang", actual.get(0).getUsername());
-            assertEquals("Ujang@mail.com", actual.get(0).getEmail());
+            assertEquals("ujang@mail.com", actual.get(0).getEmail());
             assertEquals(2L, actual.get(1).getId());
             assertEquals("card", actual.get(1).getUsername());
             assertEquals("alu@mail.com", actual.get(1).getEmail());
 
             verify(userRepository, times(1)).findAll();
+        }
+    }
+
+    @Nested
+    @DisplayName("GET User By Id")
+    class GetUserById {
+        @Test
+        @DisplayName("Should return user by id")
+        void shouldReturnUserById() {
+
+            when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+            User actual = userService.getUserById(1L);
+            assertNotNull(actual);
+            assertEquals(1L, actual.getId());
+            assertEquals(user.getUsername(), actual.getUsername());
+            assertEquals(user.getEmail(), actual.getEmail());
+            verify(userRepository, times(1)).findById(1L);
+        }
+
+        @Test
+        @DisplayName("Should Throw Illegal Argument Exception")
+        void shouldThrowIllegalArgumentExceptionWhenUserNotFound() {
+            when(userRepository.findById(1L)).thenReturn(Optional.empty());
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+                userService.getUserById(1L);
+            });
+            assertEquals("User with id 1 not found", ex.getMessage());
+
+            verify(userRepository, times(1)).findById(1L);
         }
     }
 
