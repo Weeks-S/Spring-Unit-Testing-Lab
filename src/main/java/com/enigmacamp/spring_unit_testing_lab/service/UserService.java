@@ -15,7 +15,6 @@ import java.util.List;
 @Validated
 public class UserService {
     private final UserRepository userRepository;
-    private final jakarta.validation.Validator validator;
 
     public User createUser(@Valid User user) {
         if (user.getUsername() == null || user.getUsername().isBlank()) {
@@ -25,17 +24,16 @@ public class UserService {
             throw new IllegalArgumentException("User with email " + user.getEmail() + " already exists");
         }
 
-        validator.validate(user, Default.class);
-
-        if (!validator.validate(user).isEmpty()) {
-            throw new IllegalArgumentException("User is not valid");
-        }
-
         return userRepository.save(user);
     }
 
     public List<User> getList() {
         return userRepository.findAll();
+    }
+
+    public User getUserById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("User with id " + id + " not found"));
     }
 }
 

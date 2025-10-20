@@ -19,15 +19,20 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<?> save(@Valid @RequestBody User user) {
-        try{
-            return ResponseEntity.ok(userService.createUser(user));
-        } catch(Exception e){
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(userService.createUser(user));
     }
 
     @GetMapping
     public ResponseEntity<List<User>> getAll() {
         return ResponseEntity.ok(userService.getList());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(userService.getUserById(id));
+        } catch ( IllegalArgumentException e ) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

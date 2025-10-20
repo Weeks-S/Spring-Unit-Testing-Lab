@@ -4,6 +4,7 @@ import com.enigmacamp.spring_unit_testing_lab.entity.User;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,15 +52,17 @@ public class UserRepositoryTest {
     @DisplayName("UserRepository - Negative Case")
     class NegativeCaseTests {
         @Test
-        @DisplayName("Should Throw Exception for Duplicate Email")
-        void shouldThrowExceptionForDuplicateEmail() {
-            User dupEmail = User.builder()
-                    .email("wati@mail.com")
-                    .build();
+        @DisplayName( "Should Throw Exception for Duplicate Email" )
+        void shouldThrowExceptionForDuplicateEmail () {
+            User dupEmail = User.builder().email("wati@mail.com").build();
             userRepository.save(user);
-            assertThrows(Exception.class, () -> userRepository.save(dupEmail));
+            assertThrows(
+                    DataIntegrityViolationException.class, () -> {
+                        userRepository.save(dupEmail);
+                        userRepository.flush();
+
+                    });
         }
+
     }
-
-
 }

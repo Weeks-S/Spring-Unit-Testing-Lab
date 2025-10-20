@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -78,4 +79,50 @@ public class UserServiceTest {
 
         }
     }
+
+    @Nested
+    @DisplayName("Get All Users")
+    class GetAllUsers {
+
+        @Test
+        @DisplayName("Should return empty list when no users")
+        void shouldReturnEmptyListWhenNoUsers() {
+            // Arrange
+            when(userRepository.findAll()).thenReturn(List.of());
+
+            // Act
+            List<User> actual = userService.getList();
+
+            // Assert
+            assertNotNull(actual);
+            assertTrue(actual.isEmpty());
+
+            // Verify
+            verify(userRepository, times(1)).findAll();
+        }
+
+        @Test
+        @DisplayName("Should return list of users")
+        void shouldReturnListOfUsers() {
+
+            User u1 = User.builder().id(1L).username("Jang").email("ujang@mail.com").build();
+            User u2 = User.builder().id(2L).username("card").email("alu@mail.com").build();
+            when(userRepository.findAll()).thenReturn(List.of(u1, u2));
+
+
+            List<User> actual = userService.getList();
+
+            assertNotNull(actual);
+            assertEquals(2, actual.size());
+            assertEquals(1L, actual.getFirst().getId());
+            assertEquals("Jang", actual.get(0).getUsername());
+            assertEquals("Ujang@mail.com", actual.get(0).getEmail());
+            assertEquals(2L, actual.get(1).getId());
+            assertEquals("card", actual.get(1).getUsername());
+            assertEquals("alu@mail.com", actual.get(1).getEmail());
+
+            verify(userRepository, times(1)).findAll();
+        }
+    }
+
 }
